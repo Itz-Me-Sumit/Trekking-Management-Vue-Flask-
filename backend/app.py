@@ -13,6 +13,10 @@ def create_app():
     jwt.init_app(app) # Connecting JWT to app
     CORS(app) # ye kehta hai ki vueJs ke url(localhost:5173) se aane wale requests ko allow karo 
 
+    # Blueprints
+    from routes.auth import auth_bp
+    app.register_blueprint(auth_bp , url_prefix='/api/auth')
+
     return app
 
 if __name__ == "__main__":
