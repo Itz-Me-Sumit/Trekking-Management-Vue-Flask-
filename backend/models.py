@@ -44,14 +44,14 @@ class Trek(db.Model):
 
     id = db.Column(db.Integer , primary_key=True)
     name = db.Column(db.String(50) , nullable=False)
-    description = db.Column(db.Text)
-    location = db.Column(db.String(100))
-    difficulty = db.Column(db.String(20))
+    description = db.Column(db.Text , nullable=False)
+    location = db.Column(db.String(100) , nullable=False)
+    difficulty = db.Column(db.String(20) , nullable=False)
     # difficulty = "Easy" / "Medium" / "Hard"
-    duration_days = db.Column(db.Integer)
-    total_slots = db.Column(db.Integer)
-    available_slots = db.Column(db.Integer)
-    price = db.Column(db.Float)
+    duration_days = db.Column(db.Integer , nullable=False)
+    total_slots = db.Column(db.Integer , nullable=False)
+    available_slots = db.Column(db.Integer , nullable=False)
+    price = db.Column(db.Float , nullable=False)
     status = db.Column(db.String(20) , default="Pending")
     # status = "Pending/Approved/Open/Closed/Completed"
 

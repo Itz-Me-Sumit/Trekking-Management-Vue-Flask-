@@ -1,7 +1,9 @@
 from flask import Blueprint , request , jsonify
-from flask_jwt_extended import create_access_token , get_jwt
+from flask_jwt_extended import create_access_token , jwt_required , get_jwt_identity
 from extensions import db
 from models import User
+
+from routes.decorators import role_required
 
 auth_bp = Blueprint('auth' , __name__)
 # It is a mini app named auth
@@ -68,3 +70,37 @@ def login():
         "role":user.role,
         "name":user.name,
     }) , 200
+
+
+@auth_bp.route("/profile" , methods=["GET"])
+@jwt_required() # ye sirf check karta hai ki login hai ya nahi yani ki kisi ko login kiya to uska token sahi hai ya nahi ye role check nai karta hai
+def profile():
+
+    identity = get_jwt_identity()
+
+    user = User.query.get(int(identity))
+
+    if not user:
+        return jsonify({
+            "message" : "User Not Found"
+        }) , 404
+    
+    response = {
+        'id' : user.id,
+        'name':user.name,
+        "email":user.email,
+        "role":user.role,
+        "is_active":user.is_active,
+    }
+
+    # if it's Staff , then we have to send extra staff profile data too
+
+    if user.role == "staff" and user.staff_profile:
+        response["staff_profile"] = {
+            'phone':user.staff_profile.phone,
+            'experience':user.staff_profile.experience,
+            'specialization':user.staff_profile.specialization,
+            'bio':user.staff_profile.bio,
+        }
+
+    return jsonify(response) , 200
