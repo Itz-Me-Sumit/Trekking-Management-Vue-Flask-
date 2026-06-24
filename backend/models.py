@@ -34,9 +34,23 @@ class StaffProfile(db.Model):
     specilization = db.Column(db.String(100))
     bio = db.Column(db.Text)
 
+    # ye sab profile completion ke liye fields hai, admin jab naya staff banayega tab ye sab khaali honge
+    # staff khud login karke apna profile complete karega, tabhi admin use approve karega
+    joining_date = db.Column(db.DateTime , default=lambda: datetime.now(timezone.utc))
+    profile_pic = db.Column(db.String(200))
+    address = db.Column(db.Text)
+    aadhar_number = db.Column(db.String(20))
+    bank_account_number = db.Column(db.String(30))
+    bank_ifsc = db.Column(db.String(20))
+
+    approval_status = db.Column(db.String(20) , default="Pending")
+    # approval_status = "Pending" / "Approved"
+    # jab tak phone, aadhar_number aur bank details bhare nahi jaate, ye "Pending" hi rahega
+
     # Relationship
     user = db.relationship("User" , back_populates="staff_profile" , uselist=False)
     assigned_treks = db.relationship("TrekStaff" , back_populates="staff")
+    ratings = db.relationship("StaffRating" , back_populates="staff")
 
 class Trek(db.Model):
 
@@ -60,6 +74,7 @@ class Trek(db.Model):
     # Rrlationships
     bookings = db.relationship("Booking" , back_populates='trek')
     assigned_staff = db.relationship("TrekStaff" , back_populates="trek")
+    ratings = db.relationship("StaffRating" , back_populates="trek")
 
 class TrekStaff(db.Model):
     
@@ -97,3 +112,30 @@ class Booking(db.Model):
     # Relationship
     trekker = db.relationship("User" , back_populates="bookings")
     trek = db.relationship("Trek" , back_populates="bookings")
+
+class StaffRating(db.Model):
+
+    __tablename__ = "staff_rating"
+
+    id = db.Column(db.Integer , primary_key=True)
+
+    staff_id = db.Column(db.Integer , db.ForeignKey("staff_profile.id") , nullable=False)
+    trek_id = db.Column(db.Integer , db.ForeignKey("trek.id") , nullable=False)
+    trekker_id = db.Column(db.Integer , db.ForeignKey("user.id") , nullable=False)
+
+    rating = db.Column(db.Integer , nullable=False)
+    # rating = 1 se 5 ke beech ki value, trekker dega trek complete hone ke baad
+
+    feedback = db.Column(db.Text)
+    created_at = db.Column(db.DateTime , default=lambda: datetime.now(timezone.utc))
+
+    # For unique Ratings
+    __table_args__ = (
+    db.UniqueConstraint('trekker_id', 'trek_id', 'staff_id', name='unique_rating'),
+    )
+    # ek trekker ek hi trek ke ek hi staff ko sirf ek baar rating de sakta hai
+
+    # Relationship
+    staff = db.relationship("StaffProfile" , back_populates="ratings")
+    trek = db.relationship("Trek" , back_populates="ratings")
+    trekker = db.relationship("User")
